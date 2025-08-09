@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MentornixAi — Future Skills Coaching</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    /* ---------- Base & Reset ---------- */
+    :root {
+      --bg: #ffffff;
+      --fg: #0b0b0b;
+      --muted: #555555;
+      --accent: #007bff;
+      --secondary: #f8f9fa;
+      --highlight: #e9f5ff;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:'Inter', sans-serif;
+      background:var(--bg);
+      color:var(--fg);
+      line-height:1.6;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ---------- Layout ---------- */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: linear-gradient(180deg, rgb(234, 235, 238), rgb(230, 226, 226));
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(0,0,0,0.12);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 10px 0;
+    }
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      font-size: 28px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+    }
+    .brand img {
+      height: 40px;
+      margin-right: 10px;
+    }
+    nav ul {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      list-style: none;
+    }
+    nav a {
+      color: var(--fg);
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.3s;
+      position: relative;
+    }
+    nav a:hover, nav a.active {
+      background: var(--highlight);
+      color: var(--accent);
+    }
+    nav a.active::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 2px;
+      background: var(--accent);
+    }
+    .cta {
+      border: 2px solid var(--accent);
+      padding: 12px 24px;
+      border-radius: 14px;
+      color: var(--accent);
+      font-weight: 700;
+      transition: all 0.3s;
+      background: transparent;
+    }
+    .cta:hover {
+      background: var(--accent);
+      color: var(--bg);
+      transform: translateY(-2px);
+    }
+
+    /* ---------- Dropdown ---------- */
+    .dropdown {
+      position: relative;
+    }
+    .dropdown-content {
+      position: absolute;
+      top: 60px;
+      left: 0;
+      background: var(--bg);
+      border: 1px solid rgba(0,0,0,0.12);
+      padding: 14px;
+      border-radius: 12px;
+      min-width: 220px;
+      display: none;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      transform: translateY(10px);
+    }
+    .dropdown-content a {
+      display: block;
+      padding: 12px;
+      border-radius: 8px;
+      color: var(--fg);
+      transition: all 0.3s;
+    }
+    .dropdown-content a:hover {
+      background: var(--highlight);
+      color: var(--accent);
+      padding-left: 20px;
+    }
+    .dropdown:hover .dropdown-content {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      min-height: 90vh;
+      display: grid;
+      place-items: center;
+      padding: 140px 24px 80px;
+      background: linear-gradient(135deg, var(--secondary), var(--bg));
+      margin-top: 80px; /* Adjust for fixed header */
+    }
+    .hero-inner {
+      max-width: 1280px;
+      display: grid;
+      grid-template-columns: 1fr 520px;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero h1 {
+      font-size: 56px;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      font-weight: 800;
+      color: var(--fg);
+    }
+    .hero p {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 18px;
+      max-width: 600px;
+    }
+    .hero .buttons {
+      display: flex;
+      gap: 16px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      border: none;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover {
+      background: #0056b3;
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      border: 2px solid var(--accent);
+      padding: 14px 24px;
+      border-radius: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .btn-outline:hover {
+      background: var(--highlight);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* Animated card */
+    .card-dynamic {
+      background: linear-gradient(180deg, var(--bg), var(--secondary));
+      padding: 32px;
+      border-radius: 24px;
+      border: 1px solid rgba(0,0,0,0.1);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.12);
+      position: relative;
+      overflow: hidden;
+      transform: translateY(0);
+      animation: float 5s ease-in-out infinite;
+    }
+    .card-dynamic::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+    @keyframes float {
+      0% { transform: translateY(0) }
+      50% { transform: translateY(-15px) }
+      100% { transform: translateY(0) }
+    }
+
+    /* ---------- Programs ---------- */
+    .programs {
+      padding: 80px 24px;
+      background: var(--secondary);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .prog {
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: var(--bg);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .prog:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+    }
+    .prog h3 {
+      margin-bottom: 12px;
+      font-size: 22px;
+      color: var(--fg);
+    }
+    .prog p {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+    .prog ul {
+      list-style: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .prog li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 8px;
+    }
+    .prog li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 18px;
+    }
+
+    /* ---------- Sections ---------- */
+    section {
+      padding: 80px 24px;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    h2.section-title {
+      font-size: 36px;
+      margin-bottom: 24px;
+      font-weight: 700;
+      color: var(--fg);
+      position: relative;
+    }
+    h2.section-title::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 4px;
+      background: var(--accent);
+      margin-top: 8px;
+    }
+
+    /* ---------- Fee Structure ---------- */
+    .terms {
+      background: var(--secondary);
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.08);
+      line-height: 1.7;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .terms h3 {
+      color: var(--fg);
+      margin: 16px 0 8px;
+      font-size: 20px;
+    }
+    .terms ul {
+      list-style: none;
+    }
+    .terms li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 10px;
+    }
+    .terms li::before {
+      content: '✔';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    /* ---------- Testimonials & Alumni ---------- */
+    .testimonials {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .testi {
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: var(--bg);
+      transition: transform 0.3s;
+    }
+    .testi:hover {
+      transform: translateY(-5px);
+    }
+    .testi strong {
+      font-size: 18px;
+      color: var(--fg);
+    }
+    .testi p.muted {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 8px 0;
+    }
+    .testi p.quote {
+      font-style: italic;
+      color: var(--fg);
+      position: relative;
+      padding-left: 20px;
+    }
+    .testi p.quote::before {
+      content: '“';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 24px;
+    }
+
+    /* ---------- Contact Form ---------- */
+    .contact-form {
+      max-width: 700px;
+      margin-top: 24px;
+    }
+    .contact-form input, .contact-form textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 16px;
+      margin-bottom: 16px;
+      transition: border-color 0.3s;
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .contact-form .form-row {
+      display: flex;
+      gap: 16px;
+    }
+    .contact-form button.btn-primary {
+      width: 100%;
+      padding: 16px;
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      border-top: 1px solid rgba(0,0,0,0.1);
+      padding: 40px 24px;
+      background: var(--secondary);
+    }
+    .footer-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 32px;
+    }
+    .footer-content h4 {
+      font-size: 18px;
+      color: var(--fg);
+      margin-bottom: 12px;
+    }
+    .footer-content ul {
+      list-style: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-content ul li {
+      margin-bottom: 8px;
+    }
+    .footer-content ul li a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .footer-content ul li a:hover {
+      color: var(--accent);
+    }
+    .footer-bottom {
+      margin-top: 32px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 42px; }
+      .footer-content { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      nav ul { display: none; }
+      .nav-container { justify-content: space-between; }
+      .mobile-menu { display: block; font-size: 28px; cursor: pointer; }
+      nav ul.show {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        padding: 16px;
+        border: 1px solid rgba(0,0,0,0.1);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      }
+      .contact-form .form-row { flex-direction: column; }
+      .footer-content { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 36px; }
+      .hero p { font-size: 16px; }
+      .card-dynamic { padding: 24px; }
+      .prog { padding: 20px; }
+      .testi { padding: 20px; }
+    }
+
+    /* ---------- Subtle scroll reveal ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <!-- <img src="https://via.placeholder.com/40x40.png?text=Logo" alt="MentornixAi Logo"> -->
+        MentornixAi
+      </div>
+      <nav>
+          <ul class="navbar">
+            <li><a href="#home" >Home</a></li>
+            <li><a href="#about">About</a></li>
+
+            <li class="dropdown">
+              <a href="#programmes">Programmes <span></span></a>
+              <ul class="dropdown-content">
+                <li><a href="#ds">Data Science</a></li>
+                <li><a href="#ai">Artificial Intelligence</a></li>
+                <li><a href="#ml">Machine Learning</a></li>
+                <li><a href="#devops">DevOps</a></li>
+              </ul>
+            </li>
+
+            <a href="#alumni">Alumni</a>
+            <a href="#success">Success Stories</a>
+            <a href="#career">Career Support</a>
+            <a href="#contact">Contact Us</a>
+            <a href="#fee" >Fee Structure</a>
+          </ul>
+      </nav>
+
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-inner">
+        <div>
+          <h1 class="reveal">Empowering Futures with Cutting-Edge Skills in Data Science, AI, ML & DevOps</h1>
+          <p class="reveal">MentornixAi equips students and professionals with hands-on training, personalized mentorship, and robust placement support to excel in high-demand tech careers.</p>
+          <div class="buttons reveal">
+            <a class="btn-primary" href="#programmes">Explore Programmes</a>
+            <a class="btn-outline" href="#contact">Get in Touch</a>
+          </div>
+        </div>
+        <div class="card-dynamic reveal">
+          <h3>Upcoming Cohort</h3>
+          <p style="color:var(--muted);margin-bottom:16px">Next batch: Registration open — limited seats!</p>
+          <ul style="color:var(--muted);font-size:15px;line-height:1.8">
+            <li>Real-world projects with industry leaders</li>
+            <li>1:1 career mentoring sessions</li>
+            <li>Comprehensive placement support</li>
+            <li>Interview preparation workshops</li>
+          </ul>
+          <a href="#contact" class="btn-primary" style="margin-top:16px;display:inline-block">Join Now</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <h2 class="section-title reveal">About MentornixAi</h2>
+        <p class="reveal">MentornixAi is dedicated to transforming careers by bridging the gap between academic learning and industry demands. Our programs combine hands-on projects, expert mentorship, and placement assistance to empower learners with future-ready skills in Data Science, AI, Machine Learning, and DevOps.</p>
+        <div class="reveal" style="margin-top:24px">
+          <h3>Our Mission</h3>
+          <p style="color:var(--muted)">To create a community of skilled professionals equipped to tackle real-world challenges through innovative training methodologies.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="programmes" class="programs">
+      <div class="container">
+        <h2 class="section-title reveal">Our Programmes</h2>
+        <div class="grid reveal">
+          <div class="prog">
+            <h3 id="ds">Data Science</h3>
+            <p>Master the art of data analysis, visualization, and machine learning pipelines with real-world applications.</p>
+            <h4>Tools & Technologies:</h4>
+            <ul>
+              <li>Python, R</li>
+              <li>Pandas, NumPy</li>
+              <li>Tableau, Power BI</li>
+              <li>SQL, Hadoop</li>
+              <li>Apache Spark</li>
+            </ul>
+          </div>
+          <div class="prog">
+            <h3 id="ai">Artificial Intelligence</h3>
+            <p>Learn to build, deploy, and manage AI models with a focus on deep learning and ethical AI practices.</p>
+            <h4>Tools & Technologies:</h4>
+            <ul>
+              <li>TensorFlow, PyTorch</li>
+              <li>LangChain, Hugging Face</li>
+              <li>Google Cloud AI, AWS AI</li>
+              <li>OpenCV</li>
+              <li>NLP Libraries</li>
+            </ul>
+          </div>
+          <div class="prog">
+            <h3 id="ml">Machine Learning</h3>
+            <p>Develop expertise in classical and modern ML techniques, model evaluation, and scalable deployments.</p>
+            <h4>Tools & Technologies:</h4>
+            <ul>
+              <li>Scikit-learn</li>
+              <li>XGBoost, LightGBM</li>
+              <li>Jupyter Notebooks</li>
+              <li>MLflow</li>
+              <li>Docker</li>
+            </ul>
+          </div>
+          <div class="prog">
+            <h3 id="devops">DevOps</h3>
+            <p>Master CI/CD pipelines, containerization, and infrastructure as code for modern software and MLOps.</p>
+            <h4>Tools & Technologies:</h4>
+            <ul>
+              <li>Docker, Kubernetes</li>
+              <li>Jenkins, GitLab CI</li>
+              <li>Terraform, Ansible</li>
+              <li>AWS, Azure</li>
+              <li>Prometheus, Grafana</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fee">
+      <div class="container">
+        <h2 class="section-title reveal">Fee Structure</h2>
+        <div class="terms reveal">
+          <p>Our flexible fee structure is designed to make high-quality education accessible while ensuring commitment to your career growth.</p>
+          <h3>Pay After Placement</h3>
+          <ul>
+            <li>Fee: 20% of CTC (Cost to Company) upon successful placement</li>
+            <li>Registration Fee: ₹5,000 (non-refunded, adjusted in final fee)</li>
+            <li>Deferred payment until you secure a job</li>
+            <li>Transparent terms with no hidden costs</li>
+          </ul>
+          <h3>Additional Notes</h3>
+          <ul>
+            <li>Scholarships available for eligible candidates</li>
+            <li>Payment plans can be customized based on individual needs</li>
+            <li>Contact us for detailed terms and conditions</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="alumni">
+      <div class="container">
+        <h2 class="section-title reveal">Our Alumni</h2>
+        <div class="testimonials reveal">
+          <div class="testi">
+            <strong>Kautliya Raj</strong>
+            <p class="muted">Data Engineer @ GlobalTech</p>
+            <p class="quote">"MentornixAi’s project-based learning gave me the confidence to handle complex data challenges."</p>
+          </div>
+          <div class="testi">
+            <strong>Hariom Singh</strong>
+            <p class="muted">ML Engineer @ FinServe</p>
+            <p class="quote">"The structured ML curriculum and mentorship were pivotal in landing my dream role."</p>
+          </div>
+          <div class="testi">
+            <strong>Shubham Sharma</strong>
+            <p class="muted">AI Specialist @ InnovateAI</p>
+            <p class="quote">"The networking opportunities opened doors I never thought possible."</p>
+          </div>
+          <div class="testi">
+            <strong>Sudhir Goswami</strong>
+            <p class="muted">DevOps Engineer @ CloudBase</p>
+            <p class="quote">"Hands-on DevOps training prepared me for real-world infrastructure challenges."</p>
+          </div>
+          <div class="testi">
+            <strong>Rumanshi Jain</strong>
+            <p class="muted">Data Scientist @ DataNest</p>
+            <p class="quote">"I secured my dream role within weeks, thanks to MentornixAi’s placement support."</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="success">
+      <div class="container">
+        <h2 class="section-title reveal">Success Stories</h2>
+        <div class="reveal">
+          <h3>From Learner to Leader</h3>
+          <p class="muted">Meet Priya, a MentornixAi graduate who transitioned from a junior analyst to an ML lead in just 18 months. Through our hands-on projects, personalized mentorship, and rigorous interview coaching, Priya mastered advanced ML techniques and led a high-impact project at a top-tier tech firm.</p>
+          <a href="#contact" class="btn-outline" style="margin-top:16px;display:inline-block">Discover More Stories</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="career">
+      <div class="container">
+        <h2 class="section-title reveal">Career Support</h2>
+        <p class="reveal">Our career services are designed to ensure your success beyond the classroom. We offer:</p>
+        <ul class="reveal" style="list-style:none;color:var(--muted);font-size:15px;margin-top:16px">
+          <li style="position:relative;padding-left:20px;margin-bottom:12px">Personalized career mentorship tailored to your goals</li>
+          <li style="position:relative;padding-left:20px;margin-bottom:12px">Mock interviews and resume-building workshops</li>
+          <li style="position:relative;padding-left:20px;margin-bottom:12px">Connections to top employers through our industry network</li>
+          <li style="position:relative;padding-left:20px;margin-bottom:12px">Career guidance for up to 2 years post-training</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <h2 class="section-title reveal">Contact Us</h2>
+        
+      
+        <p class="reveal" style="margin-top:12px;color:var(--muted);font-size:18px">
+          Join our community on WhatsApp for updates and discussions:
+        <a href="https://chat.whatsapp.com/H31vIJR4Lws1Dr7RMHeDqC?mode=ac_t" 
+          class="btn-primary" 
+          target="_blank" 
+          rel="noopener noreferrer">
+          Join on WhatsApp
+        </a>
+          
+          <p id="formStatus" style="margin-top:12px;color:var(--muted);font-size:14px"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <h4>About MentornixAi</h4>
+          <p style="color:var(--muted);font-size:14px">Empowering the next generation of tech professionals with industry-leading training and mentorship.</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#programmes">Programmes</a></li>
+            <li><a href="#fee">Fee Structure</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li>Email: <a href="mailto:info@mentornixai.com">info@mentornixai.com</a></li>
+            <li>Phone: +91-123-456-7890</li>
+            <li>Address: 123 Tech Hub, Bengaluru, India</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2025 MentornixAi. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible') });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => obs.observe(el));
+
+    // Mobile menu toggle
+    const menuBtn = document.querySelector('.mobile-menu');
+    const nav = document.querySelector('nav ul');
+    menuBtn.addEventListener('click', () => {
+      nav.classList.toggle('show');
+    });
+
+    // Active link highlighting
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('nav a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        const sectionBottom = sectionTop + section.offsetHeight;
+        if (scrollY >= sectionTop && scrollY < sectionBottom) {
+          current = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href').substring(1) === current) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // Form submission
+    const form = document.getElementById('contactForm');
+    const formStatus = document.getElementById('formStatus');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formStatus.textContent = 'Submitting...';
+      try {
+        const response = await axios.post('https://script.google.com/macros/s/AKfycbyi1z7Z7Z5Z7Z5Z7Z5Z7Z5Z7Z5Z7Z5Z/exec', {
+          name: form.name.value,
+          email: form.email.value,
+          mobile: form.mobile.value,
+          message: form.message.value
+        });
+        if (response.data.result === 'success') {
+          formStatus.style.color = 'green';
+          formStatus.textContent = 'Thank you! Your message has been submitted.';
+          form.reset();
+        } else {
+          throw new Error('Submission failed');
+        }
+      } catch (error) {
+        formStatus.style.color = 'red';
+        formStatus.textContent = 'Error submitting form. Please try again.';
+      }
+    });
+  </script>
+</body>
+</html>
